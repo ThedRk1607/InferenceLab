@@ -9,7 +9,7 @@ import json, glob, os
 import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+import matplotlib.pyplot as plt  # noqa: E402
 
 os.makedirs("analysis", exist_ok=True)
 

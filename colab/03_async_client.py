@@ -9,16 +9,15 @@ Usage:
   python colab/03_async_client.py --model Qwen/Qwen2.5-1.5B-Instruct \
       --concurrency 16 --num-requests 64 --tag fp16
 """
-import argparse, asyncio, json, random, time
+import argparse
+import asyncio
+import json
+import time
+
 from openai import AsyncOpenAI
 
-WORDS = ("the quick brown fox jumps over lazy dog while bright clouds drift across "
-         "quiet mountains and small rivers carry leaves past an old stone bridge under "
-         "falling autumn light as distant birds circle slowly above tall green trees").split()
+from harness_utils import make_prompt, percentile
 
-def make_prompt(isl_tokens: int) -> str:
-    # ~1.3 words per token for English; overshoot then trim client-side via ISL approx
-    return " ".join(random.choice(WORDS) for _ in range(int(isl_tokens / 1.3)))
 
 async def one_request(client, model, prompt, max_tokens):
     t0 = time.perf_counter()
@@ -46,9 +45,6 @@ async def one_request(client, model, prompt, max_tokens):
     e2e = (time.perf_counter() - t0) * 1000
     return {"ttft_ms": (first_tok - t0) * 1000, "itls": itls, "e2e_ms": e2e, "n_tok": n_tok}
 
-def pct(xs, p):
-    xs = sorted(xs)
-    return xs[min(int(len(xs) * p / 100), len(xs) - 1)] if xs else None
 
 async def sweep(args):
     client = AsyncOpenAI(base_url=args.base_url, api_key="EMPTY", timeout=600)
@@ -69,16 +65,19 @@ async def sweep(args):
             "tool": "async_client", "tag": args.tag, "concurrency": c,
             "num_requests": args.num_requests, "wall_s": round(wall, 2),
             "output_throughput_tps": round(sum(r["n_tok"] for r in rs) / wall, 1),
-            "ttft_p50_ms": round(pct(ttfts, 50), 1), "ttft_p95_ms": round(pct(ttfts, 95), 1),
-            "ttft_p99_ms": round(pct(ttfts, 99), 1),
-            "itl_p50_ms": round(pct(all_itls, 50), 1), "itl_p99_ms": round(pct(all_itls, 99), 1),
-            "req_itl_mean_p99_ms": round(pct(req_itl_means, 99), 1),
+            "ttft_p50_ms": round(percentile(ttfts, 50), 1),
+            "ttft_p95_ms": round(percentile(ttfts, 95), 1),
+            "ttft_p99_ms": round(percentile(ttfts, 99), 1),
+            "itl_p50_ms": round(percentile(all_itls, 50), 1),
+            "itl_p99_ms": round(percentile(all_itls, 99), 1),
+            "req_itl_mean_p99_ms": round(percentile(req_itl_means, 99), 1),
         }
         out.append(row)
         print(json.dumps(row))
     path = f"results/client_{args.tag}.json"
     json.dump(out, open(path, "w"), indent=2)
     print(f"saved {path}")
+
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
