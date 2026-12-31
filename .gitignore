@@ -5,3 +5,5 @@ server*.log
 nohup.out
 results/*.csv.tmp
 .ipynb_checkpoints/
+.deps/
+kaggle_push/kaggle.json
