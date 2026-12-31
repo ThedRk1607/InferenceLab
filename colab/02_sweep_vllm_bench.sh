@@ -9,10 +9,20 @@ MODEL="${1:-Qwen/Qwen2.5-1.5B-Instruct}"
 TAG="${2:-fp16}"
 ISL=256; OSL=128
 mkdir -p results
+# detect the working bench entry point for this vLLM install
+if vllm bench serve --help >/dev/null 2>&1; then
+  BENCH="vllm bench serve"
+elif python3 -m vllm bench serve --help >/dev/null 2>&1; then
+  BENCH="python3 -m vllm bench serve"
+else
+  BENCH="python3 -m vllm.entrypoints.cli.main bench serve"
+fi
+echo "bench entry point: $BENCH"
+
 for C in 1 2 4 8 16 32 64 96; do
   N=$(( C * 10 )); [ $N -gt 320 ] && N=320
   echo "=== $TAG concurrency=$C num_prompts=$N ==="
-  python -m vllm bench serve \
+  $BENCH \
     --backend openai-chat \
     --base-url http://localhost:8000/v1 \
     --model "$MODEL" --tokenizer "$MODEL" \

@@ -10,7 +10,7 @@ TAG="${2:-sglang}"
 for C in 1 2 4 8 16 32 64 96; do
   N=$(( C * 10 )); [ $N -gt 320 ] && N=320
   echo "=== $TAG concurrency=$C num_prompts=$N ==="
-  python -m vllm bench serve \
+  $BENCH \
     --backend openai-chat \
     --base-url http://localhost:30000/v1 \
     --model "$MODEL" --tokenizer "$MODEL" \
