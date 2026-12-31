@@ -23,6 +23,7 @@ METRICS = {
 
 def poll(base_url, out_csv, stop_event, interval=2.0):
     import os as _os; _os.makedirs("results", exist_ok=True)
+    rows, errs = [0], [0]
     with open(out_csv, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["t"] + list(METRICS))
@@ -34,7 +35,10 @@ def poll(base_url, out_csv, stop_event, interval=2.0):
                     m = re.search(pat, txt)
                     row.append(float(m.group(1)) if m else "")
                 w.writerow(row)
+                rows[0] += 1
             except Exception as e:
-                print("poll skip:", type(e).__name__)
+                errs[0] += 1
+                if errs[0] == 1:
+                    print(f"poll failing ({type(e).__name__}) — will stay quiet, count only")
             time.sleep(interval)
-    print("poller stopped ->", out_csv)
+    print(f"poller stopped -> {out_csv} | {len(rows)-1} samples | {errs[0]} failed polls")
