@@ -1,16 +1,34 @@
 #!/bin/bash
 # ============================================================
-# InferenceLab · 00_env_setup.sh — run FIRST in a Colab cell
-# Installs pinned stack. Takes ~5-8 min on Colab T4.
+# InferenceLab · 00_env_setup.sh — run FIRST (Colab or Kaggle)
+# v2: LOUD failures (no masked pip errors) + exact version pins.
+# Takes ~5-8 min. If this fails, STOP — do not start the server.
 # ============================================================
-set -e
-pip install -q "vllm==0.11.0" 2>&1 | tail -1
-pip install -q "openai>=1.40" aiohttp pandas matplotlib fastapi uvicorn httpx pytest ruff 2>&1 | tail -1
-# Colab's preinstalled packages pin transformers<4.47, which breaks vLLM 0.11.0
-# (AttributeError: Qwen2Tokenizer has no attribute all_special_tokens_extended).
-# Force the versions vLLM actually requires, after the second pip install.
-pip install -q "transformers==4.55.2" "tokenizers>=0.21.1" 2>&1 | tail -1
-python -c "import torch; print('torch', torch.__version__, '| cuda', torch.version.cuda, '|', torch.cuda.get_device_name(0), '|', round(torch.cuda.get_device_properties(0).total_memory/1e9,1), 'GB')"
-pip list 2>/dev/null | grep -Ei "^(vllm|torch|transformers|openai|guidellm|lm.eval) " | tee colab/versions.txt
-nvidia-smi | head -12
+set -euo pipefail
+echo "=== python: $(python -V) ==="
+nvidia-smi | head -12 || echo "no GPU visible — STOP here"
+
+echo "=== [1/4] vllm==0.11.0 (large download) ==="
+pip install --no-cache-dir "vllm==0.11.0" 2>&1 | tail -5
+
+echo "=== [2/4] exact transformers/tokenizers vLLM 0.11.0 needs ==="
+# Colab/Kaggle preinstall transformers 5.x; vLLM 0.11.0 crashes on it:
+#   AttributeError: Qwen2Tokenizer has no attribute all_special_tokens_extended
+# Downgrades by other packages (transformers 4.46) break it too.
+pip install --no-cache-dir "transformers==4.55.2" "tokenizers>=0.21.1,<0.22" 2>&1 | tail -5
+
+echo "=== [3/4] client + harness deps ==="
+pip install --no-cache-dir "openai>=1.40" aiohttp pandas matplotlib 2>&1 | tail -3
+
+echo "=== [4/4] version verification gate ==="
+python - <<'PY'
+import transformers, tokenizers, torch
+assert transformers.__version__ == "4.55.2", f"FATAL: transformers {transformers.__version__} != 4.55.2"
+print("transformers", transformers.__version__, "| tokenizers", tokenizers.__version__)
+print("torch", torch.__version__, "| cuda", torch.version.cuda, "|", torch.cuda.get_device_name(0))
+import vllm
+print("vllm", vllm.__version__, "OK")
+PY
+
+pip list 2>/dev/null | grep -Ei "^(vllm|torch|transformers|tokenizers|openai) " | tee colab/versions.txt
 echo "=== env ready ==="
