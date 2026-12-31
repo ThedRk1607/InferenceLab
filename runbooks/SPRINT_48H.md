@@ -3,7 +3,7 @@
 **Rules of the sprint**
 1. Every block ends with a commit + push. Colab dies → you lose at most one block.
 2. No experiment is cut. If a block overruns, steal from sleep, not from the block.
-3. Kill the server with `!pkill -f "vllm serve"` (wait 5 s) to switch configs — do NOT
+3. Kill the server with `!pkill -f "[v]llm serve"` (wait 5 s) to switch configs — do NOT
    restart the runtime unless GPU memory is stuck (a restart costs ~7 min of reinstall).
 4. Paste every error to me immediately — don't debug alone for more than 10 minutes.
 
@@ -87,7 +87,7 @@ If the CLI flags differ: `!guidellm benchmark run --help` and adapt — note the
 ## B3 — E2 AWQ arm (60 min)
 
 ```python
-!pkill -f "vllm serve"; import time; time.sleep(5)
+!pkill -f "[v]llm serve"; import time; time.sleep(5)
 ```
 ```python
 !MODEL=Qwen/Qwen2.5-1.5B-Instruct-AWQ QUANT=awq nohup bash colab/01_serve_vllm.sh > server_awq.log 2>&1 &
@@ -102,7 +102,7 @@ If the AWQ repo 404s → fallback `Qwen/Qwen2.5-7B-Instruct-AWQ` (note it in RES
 ## B4 — PPL quality (60 min)
 
 ```python
-!pkill -f "vllm serve"; import time; time.sleep(5)
+!pkill -f "[v]llm serve"; import time; time.sleep(5)
 !pip install -q datasets
 !python colab/05_ppl_quality.py --model Qwen/Qwen2.5-1.5B-Instruct --tag fp16
 !python colab/05_ppl_quality.py --model Qwen/Qwen2.5-1.5B-Instruct-AWQ --tag awq
@@ -136,7 +136,7 @@ Server with prefix caching ON (vLLM V1 default):
 ```
 Then OFF:
 ```python
-!pkill -f "vllm serve"; import time; time.sleep(5)
+!pkill -f "[v]llm serve"; import time; time.sleep(5)
 !nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --port 8000 --max-model-len 2048 \
   --gpu-memory-utilization 0.90 --no-enable-prefix-caching > server_nopc.log 2>&1 &
 ```
@@ -148,7 +148,7 @@ Wait for `/health`, then:
 ## B8 — E5 SGLang (90 min)
 
 ```python
-!pkill -f "vllm serve"; import time; time.sleep(5)
+!pkill -f "[v]llm serve"; import time; time.sleep(5)
 !pip install -q sglang
 !nohup bash colab/10_serve_sglang.sh > server_sglang.log 2>&1 &
 ```
@@ -166,7 +166,7 @@ Wait for `http://localhost:30000/health`, then:
 ```
 Router (two backends on one T4 — if OOM, run the demo with one backend and say so):
 ```python
-!pkill -f "vllm serve"; import time; time.sleep(5)
+!pkill -f "[v]llm serve"; import time; time.sleep(5)
 !nohup vllm serve Qwen/Qwen2.5-0.5B-Instruct --port 8001 --max-model-len 2048 \
   --gpu-memory-utilization 0.40 > server_small.log 2>&1 &
 !nohup vllm serve Qwen/Qwen2.5-1.5B-Instruct --port 8002 --max-model-len 2048 \
