@@ -1,3 +1,4 @@
+import os
 """
 InferenceLab · 03_async_client.py — independent cross-check client (tool #2)
 
@@ -47,6 +48,7 @@ async def one_request(client, model, prompt, max_tokens):
 
 
 async def sweep(args):
+    os.makedirs("results", exist_ok=True)
     client = AsyncOpenAI(base_url=args.base_url, api_key="EMPTY", timeout=600)
     out = []
     for c in args.concurrency:

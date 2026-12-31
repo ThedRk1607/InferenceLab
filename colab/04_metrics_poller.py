@@ -1,3 +1,4 @@
+import os
 """
 InferenceLab · 04_metrics_poller.py — scrape vLLM's /metrics during sweeps.
 Proves we never measured at the preemption point (checklist item).
@@ -21,6 +22,7 @@ METRICS = {
 }
 
 def poll(base_url, out_csv, stop_event, interval=2.0):
+    import os as _os; _os.makedirs("results", exist_ok=True)
     with open(out_csv, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["t"] + list(METRICS))

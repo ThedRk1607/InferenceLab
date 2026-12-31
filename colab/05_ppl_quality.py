@@ -1,3 +1,4 @@
+import os
 """
 InferenceLab · 05_ppl_quality.py — quality proxy: wikitext-2 PPL
 The table this produces is the deliverable — speed numbers mean nothing
@@ -46,6 +47,7 @@ def main():
     windows = build_windows(text, tok, args.seq_len, args.n_windows)
     print(f"{len(windows)} windows of {args.seq_len} tok from wikitext-2 test")
 
+    os.makedirs("results", exist_ok=True)
     t0 = time.time()
     ppl = perplexity(model, tok, windows)
     mem_gb = torch.cuda.max_memory_allocated() / 1e9

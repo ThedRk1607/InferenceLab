@@ -1,3 +1,4 @@
+import os
 """
 InferenceLab · 12_prefix_workload.py — prefix-caching experiment.
 
@@ -44,6 +45,7 @@ async def one(client, model, prompt, max_tokens):
 
 
 async def main(args):
+    os.makedirs("results", exist_ok=True)
     client = AsyncOpenAI(base_url=args.base_url, api_key="EMPTY", timeout=600)
     ttfts = []
     for i in range(args.requests):
