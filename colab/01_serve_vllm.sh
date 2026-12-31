@@ -3,6 +3,9 @@
 # InferenceLab · 01_serve_vllm.sh — start the vLLM OpenAI server
 # Usage:  MODEL=Qwen/Qwen2.5-1.5B-Instruct bash colab/01_serve_vllm.sh
 #         (AWQ variant: MODEL=Qwen/Qwen2.5-1.5B-Instruct-AWQ QUANT=awq bash colab/01_serve_vllm.sh)
+# MAX_NUM_SEQS: cap concurrent sequences in the engine (default 16).
+#   Rationale: uncapped admission collapsed the engine at ~c8 on 2-vCPU Kaggle.
+#   Override:  MAX_NUM_SEQS=256 bash colab/01_serve_vllm.sh
 # On Colab run inside a cell as:  !nohup bash colab/01_serve_vllm.sh > server.log 2>&1 &
 # ============================================================
 set -e
@@ -15,5 +18,6 @@ exec vllm serve "$MODEL" \
   --port 8000 \
   --max-model-len 2048 \
   --gpu-memory-utilization 0.90 \
+  --max-num-seqs "${MAX_NUM_SEQS:-16}" \
   --disable-log-requests \
   $EXTRA
