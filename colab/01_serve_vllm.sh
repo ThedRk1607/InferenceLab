@@ -20,6 +20,8 @@ EXTRA=""
 EAGER_FLAG=""
 [ "${ENFORCE_EAGER:-1}" = "1" ] && EAGER_FLAG="--enforce-eager"
 # T4 tuning: cap context so KV headroom stays high; 0.90 utilization
+# reduce allocator fragmentation (recommended by the OOM message itself)
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 exec vllm serve "$MODEL" \
   --port 8000 \
   --max-model-len 2048 \
