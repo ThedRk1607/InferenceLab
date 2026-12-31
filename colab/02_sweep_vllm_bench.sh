@@ -24,7 +24,7 @@ for C in 1 2 4 8 16 32 64 96; do
   echo "=== $TAG concurrency=$C num_prompts=$N ==="
   $BENCH \
     --backend openai-chat \
-    --base-url http://localhost:8000/v1 --endpoint /v1/chat/completions \
+    --base-url http://localhost:8000 --endpoint /v1/chat/completions \
     --model "$MODEL" --tokenizer "$MODEL" \
     --dataset-name random --random-input-len $ISL --random-output-len $OSL \
     --num-prompts $N --max-concurrency $C \
