@@ -17,6 +17,7 @@ for C in 1 4 16 64; do
     --model "$MODEL" --tokenizer "$MODEL" \
     --dataset-name random --random-input-len 256 --random-output-len 128 \
     --num-prompts $N --max-concurrency $C \
+    --ignore-eos \
     --percentile-metrics ttft,itl,tpot,e2el \
     --result-dir results --result-file "bench_${TAG}_c${C}.json"
 done
