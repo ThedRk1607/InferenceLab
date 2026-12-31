@@ -13,7 +13,7 @@ for C in 1 4 16 64; do
   N=$(( C * 10 )); [ $N -gt 200 ] && N=200
   echo "=== spec-decode ngram concurrency=$C ==="
   $BENCH \
-    --backend openai-chat --base-url http://localhost:8000/v1 \
+    --backend openai-chat --base-url http://localhost:8000/v1 --endpoint /v1/chat/completions \
     --model "$MODEL" --tokenizer "$MODEL" \
     --dataset-name random --random-input-len 256 --random-output-len 128 \
     --num-prompts $N --max-concurrency $C \
