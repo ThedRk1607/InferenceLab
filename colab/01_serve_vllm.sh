@@ -22,6 +22,12 @@ EAGER_FLAG=""
 # T4 tuning: cap context so KV headroom stays high; 0.90 utilization
 # reduce allocator fragmentation (recommended by the OOM message itself)
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+# Even with --enforce-eager, vLLM 0.11 torch.compiles the attention-metadata builder
+# (gpu_model_runner._prepare_inputs -> builder.build) with inductor CUDA-graph trees.
+# On T4 (SM 7.5) that allocator asserts:
+#   RuntimeError: Expected curr_block->next == nullptr to be true, but got false
+# Disabling torch.compile makes every compiled helper run eagerly -> no graph trees.
+export TORCH_COMPILE_DISABLE=1
 exec vllm serve "$MODEL" \
   --port 8000 \
   --max-model-len 2048 \
