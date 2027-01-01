@@ -9,6 +9,11 @@ MODEL="${1:-Qwen/Qwen2.5-1.5B-Instruct}"
 TAG="${2:-fp16}"
 ISL=256; OSL=128
 mkdir -p results
+# fast-fail if the server is not up (don't burn 10 min in the ready-check)
+if ! curl -s -m 3 http://localhost:8000/health >/dev/null; then
+  echo "ERROR: vLLM server not reachable on :8000 — start it and wait for SERVER UP first."
+  exit 1
+fi
 # detect the working bench entry point for this vLLM install
 if vllm bench serve --help >/dev/null 2>&1; then
   BENCH="vllm bench serve"
